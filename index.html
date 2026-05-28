@@ -1,0 +1,1877 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Midnight Pour — San Angelo, Texas</title>
+
+  <!-- Google Fonts: Playfair Display + Josefin Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Josefin+Sans:wght@100;300;400;600;700&family=Dancing+Script:wght@700&display=swap" rel="stylesheet" />
+
+  <!-- GSAP 3 + ScrollTrigger CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollToPlugin.min.js"></script>
+
+  <style>
+    /* ============================================================
+       CSS CUSTOM PROPERTIES — Color palette & global tokens
+    ============================================================ */
+    :root {
+      --black:       #080810;
+      --navy-deep:   #0a0d1a;
+      --navy:        #0f1630;
+      --navy-light:  #1a2448;
+      --gold:        #c9a84c;
+      --gold-light:  #e8c76a;
+      --gold-dim:    #7a6025;
+      --neon-blue:   #00c8ff;
+      --neon-pink:   #ff2d78;
+      --neon-amber:  #ff9d00;
+      --cream:       #f5ede0;
+      --muted:       #7a8099;
+      --glass:       rgba(255,255,255,0.04);
+      --glass-border:rgba(255,255,255,0.08);
+    }
+
+    /* ============================================================
+       BASE RESET & TYPOGRAPHY
+    ============================================================ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--black);
+      color: var(--cream);
+      font-family: 'Josefin Sans', sans-serif;
+      font-weight: 300;
+      letter-spacing: 0.04em;
+      overflow-x: hidden;
+      cursor: none; /* custom cursor */
+    }
+
+    /* ---- Custom cursor ---- */
+    #cursor {
+      position: fixed;
+      width: 12px; height: 12px;
+      border-radius: 50%;
+      background: var(--gold);
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%,-50%);
+      mix-blend-mode: screen;
+      transition: transform .15s ease, width .2s ease, height .2s ease, background .2s ease;
+    }
+    #cursor-ring {
+      position: fixed;
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      border: 1px solid rgba(201,168,76,.5);
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%,-50%);
+      transition: transform .4s cubic-bezier(.23,1,.32,1), width .3s ease, height .3s ease, border-color .3s ease;
+    }
+    body:has(a:hover) #cursor { width: 18px; height: 18px; background: var(--neon-blue); }
+    body:has(a:hover) #cursor-ring { width: 50px; height: 50px; border-color: var(--neon-blue); }
+
+    h1,h2,h3,h4 { font-family: 'Playfair Display', serif; font-weight: 700; line-height: 1.1; }
+
+    /* ---- Noise texture overlay (full page) ---- */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
+      opacity: 0.032;
+      pointer-events: none;
+      z-index: 9997;
+    }
+
+    /* ============================================================
+       NAVBAR
+    ============================================================ */
+    #navbar {
+      position: fixed; top: 0; left: 0; right: 0;
+      z-index: 1000;
+      padding: 1.25rem 3rem;
+      display: flex; align-items: center; justify-content: space-between;
+      background: transparent;
+      transition: background .4s ease, backdrop-filter .4s ease, padding .4s ease;
+    }
+    #navbar.scrolled {
+      background: rgba(8,8,16,0.88);
+      backdrop-filter: blur(18px);
+      padding: .8rem 3rem;
+      border-bottom: 1px solid var(--glass-border);
+    }
+    .nav-logo {
+      font-family: 'Dancing Script', cursive;
+      font-size: 1.9rem;
+      color: var(--gold);
+      text-shadow: 0 0 18px var(--gold), 0 0 40px var(--gold-dim);
+      letter-spacing: .02em;
+      text-decoration: none;
+    }
+    .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+    .nav-links a {
+      font-size: .72rem; font-weight: 600; letter-spacing: .18em;
+      text-transform: uppercase; color: var(--muted);
+      text-decoration: none;
+      position: relative;
+      transition: color .3s ease;
+    }
+    .nav-links a::after {
+      content: '';
+      position: absolute; bottom: -4px; left: 0; right: 0;
+      height: 1px; background: var(--gold);
+      transform: scaleX(0); transform-origin: right;
+      transition: transform .3s ease;
+    }
+    .nav-links a:hover { color: var(--gold); }
+    .nav-links a:hover::after { transform: scaleX(1); transform-origin: left; }
+    .nav-reserve {
+      font-size: .7rem; font-weight: 700; letter-spacing: .18em;
+      text-transform: uppercase; color: var(--black);
+      background: var(--gold);
+      padding: .55rem 1.5rem; border: none; cursor: none;
+      transition: box-shadow .3s ease, background .3s ease;
+    }
+    .nav-reserve:hover {
+      background: var(--gold-light);
+      box-shadow: 0 0 24px var(--gold), 0 0 60px var(--gold-dim);
+    }
+
+    /* ============================================================
+       HERO SECTION
+    ============================================================ */
+    #hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      overflow: hidden;
+      background: radial-gradient(ellipse 80% 60% at 50% 30%, #0f1c3a 0%, var(--black) 70%);
+    }
+
+    /* Animated background grid lines */
+    .hero-grid {
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(0,200,255,.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,200,255,.04) 1px, transparent 1px);
+      background-size: 60px 60px;
+      mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, black 30%, transparent 100%);
+    }
+
+    /* Neon sign container */
+    .neon-sign {
+      position: relative;
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+    .neon-main {
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(4rem, 10vw, 9rem);
+      color: #fff;
+      text-shadow:
+        0 0 7px #fff,
+        0 0 10px #fff,
+        0 0 21px #fff,
+        0 0 42px var(--neon-blue),
+        0 0 82px var(--neon-blue),
+        0 0 92px var(--neon-blue),
+        0 0 102px var(--neon-blue),
+        0 0 151px var(--neon-blue);
+      animation: neon-flicker 8s infinite;
+      display: block;
+    }
+    .neon-sub {
+      font-family: 'Josefin Sans', sans-serif;
+      font-size: clamp(.7rem, 1.5vw, 1rem);
+      font-weight: 100;
+      letter-spacing: .55em;
+      text-transform: uppercase;
+      color: var(--gold-light);
+      text-shadow: 0 0 12px var(--gold), 0 0 30px var(--gold-dim);
+      display: block;
+      margin-top: .5rem;
+      animation: neon-flicker-slow 12s infinite;
+    }
+
+    /* Neon flicker keyframes */
+    @keyframes neon-flicker {
+      0%,19%,21%,23%,25%,54%,56%,100% {
+        text-shadow:
+          0 0 7px #fff,
+          0 0 10px #fff,
+          0 0 21px #fff,
+          0 0 42px var(--neon-blue),
+          0 0 82px var(--neon-blue),
+          0 0 92px var(--neon-blue),
+          0 0 102px var(--neon-blue),
+          0 0 151px var(--neon-blue);
+      }
+      20%,24%,55% {
+        text-shadow: none;
+        color: rgba(255,255,255,.7);
+      }
+    }
+    @keyframes neon-flicker-slow {
+      0%,89%,91%,100% {
+        text-shadow: 0 0 12px var(--gold), 0 0 30px var(--gold-dim);
+      }
+      90% { text-shadow: none; color: rgba(201,168,76,.4); }
+    }
+
+    /* SVG liquid pour path */
+    .pour-container {
+      position: absolute;
+      bottom: 0; left: 50%;
+      transform: translateX(-50%);
+      width: 180px; height: 320px;
+      pointer-events: none;
+    }
+    .pour-liquid {
+      fill: none;
+      stroke: var(--neon-blue);
+      stroke-width: 3;
+      stroke-linecap: round;
+      filter: drop-shadow(0 0 8px var(--neon-blue)) drop-shadow(0 0 20px var(--neon-blue));
+      opacity: .6;
+    }
+    .pour-drops circle {
+      fill: var(--neon-blue);
+      filter: drop-shadow(0 0 6px var(--neon-blue));
+    }
+
+    /* Hero bottom content */
+    .hero-eyebrow {
+      font-size: .68rem; font-weight: 700; letter-spacing: .3em;
+      text-transform: uppercase; color: var(--gold);
+      margin-bottom: 1.5rem; opacity: 0;
+    }
+    .hero-tagline {
+      font-size: clamp(1rem, 2vw, 1.3rem);
+      font-weight: 300; color: var(--muted);
+      letter-spacing: .1em; max-width: 420px;
+      text-align: center; line-height: 1.7;
+      opacity: 0;
+    }
+    .hero-cta-group { display: flex; gap: 1.5rem; margin-top: 2.5rem; opacity: 0; }
+    .btn-primary {
+      padding: .8rem 2.2rem;
+      background: var(--gold); color: var(--black);
+      font-size: .72rem; font-weight: 700; letter-spacing: .2em;
+      text-transform: uppercase; border: none; cursor: none;
+      transition: box-shadow .3s ease, transform .3s ease;
+      text-decoration: none; display: inline-block;
+    }
+    .btn-primary:hover {
+      box-shadow: 0 0 30px var(--gold), 0 0 60px var(--gold-dim);
+      transform: translateY(-2px);
+    }
+    .btn-ghost {
+      padding: .8rem 2.2rem;
+      background: transparent; color: var(--cream);
+      font-size: .72rem; font-weight: 600; letter-spacing: .2em;
+      text-transform: uppercase; border: 1px solid var(--glass-border);
+      cursor: none; transition: border-color .3s ease, color .3s ease, box-shadow .3s ease;
+      text-decoration: none; display: inline-block;
+    }
+    .btn-ghost:hover {
+      border-color: var(--neon-blue);
+      color: var(--neon-blue);
+      box-shadow: 0 0 20px rgba(0,200,255,.2);
+    }
+
+    /* Scroll indicator */
+    .scroll-hint {
+      position: absolute; bottom: 2.5rem; left: 50%;
+      transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center;
+      gap: .6rem; opacity: .5;
+    }
+    .scroll-hint span {
+      font-size: .6rem; letter-spacing: .25em; text-transform: uppercase;
+      color: var(--muted);
+    }
+    .scroll-line {
+      width: 1px; height: 50px;
+      background: linear-gradient(to bottom, var(--gold), transparent);
+      animation: scroll-pulse 2s ease-in-out infinite;
+    }
+    @keyframes scroll-pulse { 0%,100% { opacity:.3; } 50% { opacity:1; } }
+
+    /* Ambient orbs */
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      filter: blur(80px);
+      opacity: .18;
+    }
+    .orb-1 { width:500px; height:500px; background: var(--navy); top:-100px; left:-150px; }
+    .orb-2 { width:400px; height:400px; background: var(--neon-blue); top:20%; right:-100px; opacity:.06; }
+    .orb-3 { width:300px; height:300px; background: var(--neon-pink); bottom:5%; left:10%; opacity:.05; }
+
+    /* ============================================================
+       SECTION SHARED STYLES
+    ============================================================ */
+    .section-label {
+      font-size: .65rem; font-weight: 700; letter-spacing: .35em;
+      text-transform: uppercase; color: var(--gold);
+      margin-bottom: 1rem;
+    }
+    .section-title {
+      font-size: clamp(2rem, 5vw, 4rem);
+      font-weight: 900;
+      line-height: 1.05;
+    }
+    .gold-line {
+      width: 60px; height: 2px;
+      background: linear-gradient(to right, var(--gold), transparent);
+      margin: 1.5rem 0;
+    }
+    .divider {
+      width: 100%; height: 1px;
+      background: linear-gradient(to right, transparent, var(--glass-border), transparent);
+    }
+
+    /* ============================================================
+       ATMOSPHERE STRIP (between hero and drinks)
+    ============================================================ */
+    #atmosphere {
+      padding: 6rem 3rem;
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 4rem; align-items: center;
+      max-width: 1300px; margin: 0 auto;
+    }
+    .atm-text .section-title { color: var(--cream); }
+    .atm-text p {
+      color: var(--muted); line-height: 1.9; font-size: .95rem;
+      margin-top: 1.5rem; max-width: 480px;
+    }
+    .atm-stats {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+    }
+    .stat-card {
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      padding: 2rem 1.5rem;
+      position: relative; overflow: hidden;
+    }
+    .stat-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(to right, var(--gold), transparent);
+    }
+    .stat-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 3rem; font-weight: 900;
+      color: var(--gold); line-height: 1;
+    }
+    .stat-label {
+      font-size: .68rem; letter-spacing: .2em;
+      text-transform: uppercase; color: var(--muted);
+      margin-top: .5rem;
+    }
+
+    /* ============================================================
+       HORIZONTAL SCROLL — SIGNATURE DRINKS
+    ============================================================ */
+    #drinks-section {
+      padding: 6rem 0;
+      position: relative;
+      overflow: hidden;
+    }
+    .drinks-header {
+      padding: 0 10vw;
+      margin-bottom: 4rem;
+    }
+    .drinks-track-outer {
+      overflow: hidden;
+      position: relative;
+    }
+    /* The horizontal scroll track — width set by JS */
+    #drinks-track {
+      display: flex;
+      gap: 3.5rem;
+      padding: 2rem 10vw 6rem;
+      width: max-content;
+      align-items: center;
+    }
+    .drink-card-number {
+      position: absolute; top: 1.5rem; right: 1.5rem;
+      font-family: 'Playfair Display', serif;
+      font-size: 3rem; font-weight: 900;
+      color: rgba(201,168,76, 0.1);
+      line-height: 1; pointer-events: none;
+    }
+
+    /* ---- Drink Card ---- */
+    .drink-card {
+      width: 360px; flex-shrink: 0;
+      background: rgba(15, 22, 48, 0.4);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      position: relative; overflow: hidden;
+      transition: border-color .4s ease, transform .4s ease, box-shadow .4s ease;
+      perspective: 1500px;
+      border-radius: 4px;
+    }
+    .drink-card:hover {
+      border-color: rgba(201,168,76, 0.4);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+    }
+    .drink-card:hover .card-glow { opacity: 1; }
+
+    /* Glow overlay on hover */
+    .card-glow {
+      position: absolute; inset: 0;
+      background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(201,168,76,0.15) 0%, transparent 70%);
+      opacity: 0;
+      transition: opacity .4s ease;
+      pointer-events: none; z-index: 1;
+    }
+    .drink-card:hover .card-glow { opacity: 1; }
+
+    /* Card flip inner */
+    .card-inner {
+      position: relative;
+      width: 100%; height: 480px;
+      transform-style: preserve-3d;
+      transition: transform .7s cubic-bezier(.23,1,.32,1);
+    }
+    .drink-card.flipped .card-inner { transform: rotateY(180deg); }
+
+    .card-front, .card-back {
+      position: absolute; inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .card-back { transform: rotateY(180deg); }
+
+    /* Front face */
+    .card-img {
+      width: 100%; height: 260px;
+      position: relative; overflow: hidden;
+      background: var(--navy-deep);
+    }
+    .card-img svg { width: 100%; height: 100%; }
+
+    .card-body { padding: 1.5rem; }
+    .drink-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem; font-weight: 700;
+      color: var(--cream); margin-bottom: .4rem;
+    }
+    .drink-notes {
+      font-size: .75rem; color: var(--muted);
+      letter-spacing: .06em; line-height: 1.6;
+      margin-bottom: 1rem;
+    }
+    .drink-price {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.6rem; color: var(--gold);
+      font-weight: 400;
+    }
+    .drink-tag {
+      font-size: .6rem; font-weight: 700; letter-spacing: .2em;
+      text-transform: uppercase; color: var(--neon-blue);
+      padding: .2rem .6rem;
+      border: 1px solid rgba(0,200,255,.3);
+      display: inline-block; margin-top: .8rem;
+    }
+    .flip-hint {
+      font-size: .6rem; letter-spacing: .2em;
+      text-transform: uppercase; color: var(--gold);
+      text-align: right; margin-top: 0.8rem; margin-bottom: 0.8rem;
+      opacity: 0.6; transition: opacity .3s ease;
+    }
+    .drink-card:hover .flip-hint { opacity: 1; }
+
+    /* Back face */
+    .card-back-inner {
+      padding: 2rem;
+      background: var(--navy-deep);
+      height: 100%;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .recipe-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.2rem; color: var(--gold);
+      border-bottom: 1px solid var(--glass-border);
+      padding-bottom: .8rem; margin-bottom: 1.2rem;
+    }
+    .recipe-list { list-style: none; }
+    .recipe-list li {
+      font-size: .8rem; color: var(--muted);
+      padding: .35rem 0;
+      border-bottom: 1px solid rgba(255,255,255,.04);
+      display: flex; justify-content: space-between;
+    }
+    .recipe-list li span { color: var(--cream); }
+    .back-note {
+      font-size: .72rem; color: var(--muted);
+      font-style: italic; line-height: 1.7;
+      margin-top: 1rem;
+    }
+    .flip-back-btn {
+      font-size: .62rem; font-weight: 700; letter-spacing: .2em;
+      text-transform: uppercase; color: var(--black);
+      background: var(--gold); padding: .5rem 1rem;
+      border: none; cursor: none; margin-top: 1.2rem;
+      align-self: flex-start;
+    }
+
+    /* ============================================================
+       MENU SECTION (Interactive cards)
+    ============================================================ */
+    #menu {
+      padding: 8rem 3rem;
+      max-width: 1300px; margin: 0 auto;
+    }
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem; margin-top: 3rem;
+    }
+    .menu-item {
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      padding: 2rem;
+      position: relative; overflow: hidden;
+      cursor: none;
+      transition: border-color .4s ease, transform .4s ease;
+    }
+    .menu-item::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(circle at var(--mx,50%) var(--my,50%), rgba(201,168,76,.06) 0%, transparent 60%);
+      opacity: 0;
+      transition: opacity .3s ease;
+    }
+    .menu-item:hover::before { opacity: 1; }
+    .menu-item:hover {
+      border-color: var(--gold-dim);
+      transform: translateY(-4px);
+    }
+    .menu-item-top {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      margin-bottom: 1rem;
+    }
+    .menu-item-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem; color: var(--cream);
+    }
+    .menu-item-price {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.2rem; color: var(--gold);
+    }
+    .menu-item-desc {
+      font-size: .78rem; color: var(--muted);
+      line-height: 1.7;
+    }
+    .menu-item-tag {
+      display: inline-block;
+      margin-top: .8rem;
+      font-size: .58rem; font-weight: 700; letter-spacing: .2em;
+      text-transform: uppercase;
+      padding: .2rem .5rem;
+    }
+    .tag-cocktail { color: var(--neon-blue); border: 1px solid rgba(0,200,255,.25); }
+    .tag-wine     { color: #ff9d88;          border: 1px solid rgba(255,157,136,.25); }
+    .tag-spirits  { color: var(--neon-amber); border: 1px solid rgba(255,157,0,.25); }
+    .tag-bites    { color: #a8ff78;           border: 1px solid rgba(168,255,120,.25); }
+
+    /* ============================================================
+       LIVE MUSIC EVENTS — Scroll-triggered timeline
+    ============================================================ */
+    #events {
+      padding: 8rem 3rem;
+      background: var(--navy-deep);
+      position: relative;
+      overflow: hidden;
+    }
+    #events::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0;
+      height: 1px; background: linear-gradient(to right, transparent, var(--gold-dim), transparent);
+    }
+    .events-inner {
+      max-width: 900px; margin: 0 auto;
+    }
+    .events-header { margin-bottom: 5rem; }
+
+    /* Timeline */
+    .timeline {
+      position: relative;
+      padding-left: 3rem;
+    }
+    .timeline::before {
+      content: '';
+      position: absolute; left: 0; top: 0; bottom: 0;
+      width: 1px;
+      background: linear-gradient(to bottom, var(--gold), var(--navy));
+    }
+    .timeline-item {
+      position: relative;
+      margin-bottom: 4rem;
+      opacity: 0; /* animated by GSAP */
+      transform: translateX(-30px);
+    }
+    .timeline-dot {
+      position: absolute; left: -3rem;
+      top: .3rem;
+      width: 14px; height: 14px;
+      border-radius: 50%;
+      background: var(--black);
+      border: 2px solid var(--gold);
+      box-shadow: 0 0 12px var(--gold), 0 0 30px var(--gold-dim);
+      transform: translateX(-50%);
+      margin-left: 0;
+    }
+    .timeline-date {
+      font-size: .65rem; font-weight: 700; letter-spacing: .25em;
+      text-transform: uppercase; color: var(--gold);
+      margin-bottom: .5rem;
+    }
+    .timeline-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.6rem; color: var(--cream);
+      margin-bottom: .4rem;
+    }
+    .timeline-artist {
+      font-size: .8rem; letter-spacing: .1em;
+      color: var(--neon-blue); margin-bottom: .7rem;
+    }
+    .timeline-desc {
+      font-size: .82rem; color: var(--muted);
+      line-height: 1.8; max-width: 550px;
+    }
+    .timeline-meta {
+      display: flex; gap: 1.5rem; margin-top: 1rem;
+    }
+    .meta-chip {
+      font-size: .6rem; font-weight: 600; letter-spacing: .15em;
+      text-transform: uppercase; padding: .3rem .8rem;
+      border: 1px solid var(--glass-border); color: var(--muted);
+    }
+    .meta-chip.sold-out {
+      border-color: var(--neon-pink);
+      color: var(--neon-pink);
+    }
+    .meta-chip.limited {
+      border-color: var(--neon-amber);
+      color: var(--neon-amber);
+    }
+
+    /* ============================================================
+       FOOTER
+    ============================================================ */
+    footer {
+      background: var(--black);
+      padding: 5rem 3rem 3rem;
+      border-top: 1px solid var(--glass-border);
+    }
+    .footer-grid {
+      display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 3rem; max-width: 1300px; margin: 0 auto 3rem;
+    }
+    .footer-brand .nav-logo { display: inline-block; margin-bottom: 1rem; }
+    .footer-brand p {
+      font-size: .82rem; color: var(--muted);
+      line-height: 1.8; max-width: 280px;
+    }
+    .footer-col-title {
+      font-size: .65rem; font-weight: 700; letter-spacing: .3em;
+      text-transform: uppercase; color: var(--gold);
+      margin-bottom: 1.2rem;
+    }
+    .footer-col ul { list-style: none; }
+    .footer-col li {
+      font-size: .8rem; color: var(--muted);
+      padding: .3rem 0; cursor: none;
+      transition: color .2s ease;
+    }
+    .footer-col li:hover { color: var(--cream); }
+    .footer-bottom {
+      max-width: 1300px; margin: 0 auto;
+      padding-top: 2rem;
+      border-top: 1px solid var(--glass-border);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .footer-copy {
+      font-size: .68rem; color: var(--muted);
+      letter-spacing: .1em;
+    }
+    .footer-socials { display: flex; gap: 1.5rem; }
+    .footer-socials a {
+      font-size: .65rem; letter-spacing: .15em;
+      text-transform: uppercase; color: var(--muted);
+      text-decoration: none; transition: color .2s ease;
+    }
+    .footer-socials a:hover { color: var(--gold); }
+
+    /* ============================================================
+       SCROLLBAR STYLING
+    ============================================================ */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: var(--black); }
+    ::-webkit-scrollbar-thumb { background: var(--gold-dim); }
+    ::-webkit-scrollbar-thumb:hover { background: var(--gold); }
+
+    /* ============================================================
+       UTILITY — invisible class for GSAP from states
+    ============================================================ */
+    .will-animate { opacity: 0; }
+
+    /* ============================================================
+       RESPONSIVE — BREAKPOINTS
+       1200px: wide tablets / small laptops
+        900px: tablets
+        600px: large phones
+        400px: small phones
+    ============================================================ */
+
+    /* ---- 1200px ---- */
+    @media (max-width: 1200px) {
+      #navbar { padding: 1rem 2rem; }
+      #navbar.scrolled { padding: .7rem 2rem; }
+
+      #atmosphere {
+        grid-template-columns: 1fr 1fr;
+        gap: 2.5rem;
+        padding: 5rem 2rem;
+      }
+
+      .footer-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+      }
+      .footer-brand { grid-column: 1 / -1; }
+      .footer-brand p { max-width: 100%; }
+
+      #menu { padding: 6rem 2rem; }
+      .menu-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    /* ---- 900px ---- */
+    @media (max-width: 900px) {
+
+      /* NAVBAR */
+      #navbar {
+        padding: .9rem 1.5rem;
+      }
+      #navbar.scrolled { padding: .65rem 1.5rem; }
+
+      .nav-links { gap: 1.4rem; }
+      .nav-links a { font-size: .62rem; letter-spacing: .12em; }
+
+      .nav-reserve {
+        padding: .45rem 1rem;
+        font-size: .62rem;
+        letter-spacing: .12em;
+      }
+
+      /* HERO */
+      .hero-cta-group { flex-direction: column; align-items: center; gap: 1rem; }
+      .btn-primary, .btn-ghost { width: 220px; text-align: center; }
+
+      /* ATMOSPHERE */
+      #atmosphere {
+        grid-template-columns: 1fr;
+        gap: 3rem;
+        padding: 4rem 1.5rem;
+      }
+      .atm-text p { max-width: 100%; }
+      .atm-stats { grid-template-columns: repeat(2, 1fr); }
+
+      /* DRINKS */
+      #drinks-section { padding: 4rem 0; }
+      .drinks-header { padding: 0 1.5rem; margin-bottom: 2.5rem; }
+
+      /* MENU */
+      #menu { padding: 5rem 1.5rem; }
+      .menu-grid { grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+
+      /* EVENTS */
+      #events { padding: 5rem 1.5rem; }
+      .timeline { padding-left: 2rem; }
+      .timeline-dot { left: -2rem; }
+
+      /* FOOTER */
+      footer { padding: 4rem 1.5rem 2.5rem; }
+      .footer-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+      }
+      .footer-brand { grid-column: 1 / -1; }
+      .footer-brand p { max-width: 100%; }
+
+      .stat-num { font-size: 2.4rem; }
+    }
+
+    /* ---- 768px — hide nav links, show only logo + button ---- */
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+
+      #navbar {
+        padding: .85rem 1.25rem;
+      }
+      #navbar.scrolled { padding: .65rem 1.25rem; }
+    }
+
+    /* ---- 600px ---- */
+    @media (max-width: 600px) {
+
+      /* NAVBAR */
+      .nav-logo { font-size: 1.55rem; }
+      .nav-reserve {
+        padding: .4rem .85rem;
+        font-size: .6rem;
+        letter-spacing: .1em;
+      }
+
+      /* HERO */
+      .hero-eyebrow { font-size: .58rem; letter-spacing: .2em; }
+      .neon-main { font-size: clamp(2.6rem, 13vw, 4.5rem); }
+      .neon-sub { font-size: clamp(.58rem, 2.8vw, .78rem); letter-spacing: .28em; }
+      .hero-tagline { font-size: .88rem; padding: 0 1.2rem; }
+      .btn-primary, .btn-ghost {
+        width: 190px;
+        padding: .7rem 1.2rem;
+        font-size: .65rem;
+        text-align: center;
+      }
+
+      /* POUR SVG — shrink on small screens */
+      .pour-container { width: 120px; height: 220px; }
+
+      /* ATMOSPHERE */
+      #atmosphere { padding: 3rem 1rem; gap: 2rem; }
+      .atm-stats { grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+      .stat-card { padding: 1.4rem 1rem; }
+      .stat-num { font-size: 2rem; }
+      .stat-label { font-size: .62rem; }
+
+      /* DRINKS */
+      .drinks-header { padding: 0 1rem; }
+      #drinks-track {
+        padding: 1.5rem 1rem 3rem;
+        gap: 1.5rem;
+      }
+      .drink-card { width: 290px; }
+      .card-inner { height: 460px; }
+      .card-img { height: 220px; }
+      .drink-name { font-size: 1.2rem; }
+      .drink-price { font-size: 1.35rem; }
+
+      /* MENU */
+      #menu { padding: 4rem 1rem; }
+      .menu-grid {
+        grid-template-columns: 1fr;
+        gap: .85rem;
+        margin-top: 2rem;
+      }
+      .menu-item { padding: 1.4rem 1.2rem; }
+      .menu-item-name { font-size: 1rem; }
+      .menu-item-price { font-size: 1.05rem; }
+
+      /* EVENTS */
+      #events { padding: 4rem 1rem; }
+      .events-header { margin-bottom: 3rem; }
+      .timeline { padding-left: 1.8rem; }
+      .timeline::before { left: .5px; }
+      .timeline-dot {
+        left: -1.8rem;
+        width: 11px; height: 11px;
+        top: .35rem;
+      }
+      .timeline-title { font-size: 1.25rem; }
+      .timeline-desc { font-size: .79rem; }
+      .timeline-meta { flex-wrap: wrap; gap: .6rem; }
+      .meta-chip { font-size: .57rem; padding: .25rem .65rem; }
+
+      /* FOOTER */
+      footer { padding: 3rem 1rem 2rem; }
+      .footer-grid {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+      }
+      .footer-brand { grid-column: auto; }
+      .footer-brand p { max-width: 100%; }
+      .footer-bottom {
+        flex-direction: column;
+        gap: 1rem;
+        text-align: center;
+      }
+      .footer-socials {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 1rem;
+      }
+    }
+
+    /* ---- 400px — smallest phones ---- */
+    @media (max-width: 400px) {
+      .nav-logo { font-size: 1.35rem; }
+      .nav-reserve { font-size: .56rem; padding: .38rem .7rem; }
+
+      .neon-main { font-size: clamp(2.1rem, 15vw, 3rem); }
+      .neon-sub { letter-spacing: .16em; font-size: clamp(.52rem, 3vw, .7rem); }
+      .hero-tagline { font-size: .82rem; }
+      .btn-primary, .btn-ghost { width: 170px; font-size: .62rem; }
+
+      .drink-card { width: 265px; }
+      .card-inner { height: 450px; }
+      .card-img { height: 200px; }
+      .card-back-inner { padding: 1.4rem; }
+      .recipe-title { font-size: 1rem; }
+      .recipe-list li { font-size: .74rem; }
+
+      .atm-stats { gap: .75rem; }
+      .stat-num { font-size: 1.75rem; }
+      .stat-label { font-size: .58rem; }
+
+      .timeline-title { font-size: 1.1rem; }
+      .section-title { font-size: clamp(1.5rem, 8vw, 2.2rem); }
+
+      .menu-item-name { font-size: .95rem; }
+    }
+
+    /* ---- Touch devices: disable custom cursor ---- */
+    @media (hover: none) and (pointer: coarse) {
+      #cursor, #cursor-ring { display: none !important; }
+      body { cursor: auto; }
+      a, button, [role="button"], .drink-card, .menu-item,
+      .flip-back-btn, .nav-reserve, .btn-primary, .btn-ghost {
+        cursor: pointer;
+      }
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- ============================================================
+       NAVBAR
+  ============================================================ -->
+  <nav id="navbar">
+    <a href="#" class="nav-logo">Midnight Pour</a>
+    <ul class="nav-links">
+      <li><a href="#drinks-section">Drinks</a></li>
+      <li><a href="#menu">Menu</a></li>
+      <li><a href="#events">Events</a></li>
+      <li><a href="#events">Reserve</a></li>
+    </ul>
+    <button class="nav-reserve">Book a Table</button>
+  </nav>
+
+  <!-- ============================================================
+       HERO
+  ============================================================ -->
+  <section id="hero">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="hero-grid"></div>
+
+    <div style="display:flex;flex-direction:column;align-items:center;text-align:center;position:relative;z-index:2;">
+      <p class="hero-eyebrow" id="hero-eyebrow">Est. 2019 · San Angelo, Texas</p>
+
+      <div class="neon-sign" id="neon-sign">
+        <span class="neon-main" id="neon-main">Midnight Pour</span>
+        <span class="neon-sub" id="neon-sub">Craft Cocktails · Live Music · Dark Elegance</span>
+      </div>
+
+      <p class="hero-tagline" id="hero-tagline">
+        Where every sip tells a story and every night becomes a memory worth keeping.
+      </p>
+
+      <div class="hero-cta-group" id="hero-ctas">
+        <a href="#drinks-section" class="btn-primary">Explore the Menu</a>
+        <a href="#events" class="btn-ghost">Tonight's Events</a>
+      </div>
+    </div>
+
+    <div class="pour-container" id="pour-svg">
+      <svg viewBox="0 0 180 320" xmlns="http://www.w3.org/2000/svg">
+        <rect x="75" y="0" width="30" height="50" rx="6" fill="rgba(15,22,48,0.8)" stroke="rgba(0,200,255,0.2)" stroke-width="1"/>
+        <rect x="65" y="45" width="50" height="120" rx="8" fill="rgba(15,22,48,0.8)" stroke="rgba(0,200,255,0.2)" stroke-width="1"/>
+        <path id="pour-path" class="pour-liquid"
+          d="M90 165 C90 200 95 220 88 250 C82 275 90 300 90 320"
+          stroke-dasharray="200"
+          stroke-dashoffset="200"
+        />
+        <g class="pour-drops">
+          <circle id="drop1" cx="90" cy="300" r="4" opacity="0"/>
+          <circle id="drop2" cx="84" cy="310" r="3" opacity="0"/>
+          <circle id="drop3" cx="96" cy="315" r="2.5" opacity="0"/>
+        </g>
+        <ellipse id="splash" cx="90" cy="315" rx="0" ry="0"
+          fill="none" stroke="var(--neon-blue)" stroke-width="1.5" opacity="0"
+          filter="drop-shadow(0 0 8px var(--neon-blue))"/>
+      </svg>
+    </div>
+
+    <div class="scroll-hint">
+      <div class="scroll-line"></div>
+      <span>Scroll</span>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       ATMOSPHERE STRIP
+  ============================================================ -->
+  <section style="padding:6rem 0;background:var(--navy-deep);position:relative;">
+    <div class="divider"></div>
+    <div id="atmosphere">
+      <div class="atm-text will-animate">
+        <p class="section-label">Our Story</p>
+        <h2 class="section-title">A Bar Built<br/><em style="color:var(--gold);font-style:italic;">for the night</em></h2>
+        <div class="gold-line"></div>
+        <p>Nestled in the heart of San Angelo, Midnight Pour was born from a love of precision craft and late-night soul. Our bartenders are artists. Our musicians are storytellers. And our guests? They're the reason we do this.</p>
+        <p style="margin-top:1rem;">Open Tuesday through Sunday. 6PM to 2AM.</p>
+      </div>
+      <div class="atm-stats">
+        <div class="stat-card will-animate">
+          <div class="stat-num" data-target="84">0</div>
+          <div class="stat-label">Spirits on Shelf</div>
+        </div>
+        <div class="stat-card will-animate">
+          <div class="stat-num" data-target="32">0</div>
+          <div class="stat-label">Signature Cocktails</div>
+        </div>
+        <div class="stat-card will-animate">
+          <div class="stat-num" data-target="5">0</div>
+          <div class="stat-label">Years in Business</div>
+        </div>
+        <div class="stat-card will-animate">
+          <div class="stat-num" data-target="200">0</div>
+          <div class="stat-label">Nights of Live Music</div>
+        </div>
+      </div>
+    </div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- ============================================================
+       HORIZONTAL SCROLL — SIGNATURE DRINKS
+  ============================================================ -->
+  <section id="drinks-section">
+    <div class="drinks-header">
+      <p class="section-label will-animate">Signature Cocktails</p>
+      <h2 class="section-title will-animate" style="max-width:500px;">
+        Drinks That<br/><em style="color:var(--gold);font-style:italic;">Define the Night</em>
+      </h2>
+      <p style="color:var(--muted);font-size:.85rem;margin-top:1rem;" class="will-animate">
+        Click any card to reveal its recipe. Scroll to explore our full lineup.
+      </p>
+    </div>
+
+    <div class="drinks-track-outer" id="drinks-track-outer">
+      <div id="drinks-track">
+
+        <!-- Card 1 -->
+        <div class="drink-card" onclick="this.classList.toggle('flipped')">
+          <div class="card-glow"></div>
+          <div class="card-inner">
+            <div class="card-front">
+              <div class="card-img">
+                <svg viewBox="0 0 320 260" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <radialGradient id="g1" cx="50%" cy="30%">
+                      <stop offset="0%" stop-color="#00c8ff" stop-opacity=".4"/>
+                      <stop offset="100%" stop-color="#0a0d1a"/>
+                    </radialGradient>
+                    <filter id="glow1"><feGaussianBlur stdDeviation="4" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+                  </defs>
+                  <rect width="320" height="260" fill="#0a0d1a"/>
+                  <ellipse cx="160" cy="220" rx="100" ry="10" fill="rgba(0,200,255,.07)"/>
+                  <path d="M100 60 L220 60 L170 160 L150 160 Z" fill="url(#g1)" stroke="rgba(0,200,255,.5)" stroke-width="1.5" filter="url(#glow1)"/>
+                  <line x1="160" y1="160" x2="160" y2="210" stroke="rgba(0,200,255,.4)" stroke-width="2"/>
+                  <line x1="130" y1="210" x2="190" y2="210" stroke="rgba(0,200,255,.5)" stroke-width="2.5"/>
+                  <circle cx="160" cy="90" r="8" fill="#2d5a27" stroke="rgba(168,255,120,.6)" stroke-width="1.5"/>
+                  <line x1="160" y1="90" x2="160" y2="60" stroke="rgba(168,255,120,.4)" stroke-width="1"/>
+                  <path d="M100 60 L220 60" stroke="#00c8ff" stroke-width="2" filter="url(#glow1)" opacity=".8"/>
+                  <circle cx="130" cy="100" r="2" fill="#00c8ff" opacity=".6"/>
+                  <circle cx="185" cy="80" r="1.5" fill="#00c8ff" opacity=".4"/>
+                  <circle cx="145" cy="120" r="1" fill="#fff" opacity=".5"/>
+                </svg>
+              </div>
+              <div class="card-body">
+                <div class="drink-name">Midnight Martini</div>
+                <div class="drink-notes">Hendrick's gin · elderflower · blue curaçao · activated charcoal salt rim</div>
+                <div class="drink-price">$16</div>
+                <div class="drink-tag">House Signature</div>
+                <div class="flip-hint">Tap for recipe →</div>
+              </div>
+            </div>
+            <div class="card-back">
+              <div class="card-back-inner">
+                <div>
+                  <div class="recipe-title">Recipe · Midnight Martini</div>
+                  <ul class="recipe-list">
+                    <li>Hendrick's Gin <span>2 oz</span></li>
+                    <li>St-Germain Elderflower <span>½ oz</span></li>
+                    <li>Blue Curaçao <span>¼ oz</span></li>
+                    <li>Dry Vermouth <span>dash</span></li>
+                    <li>Lemon Juice <span>¼ oz</span></li>
+                    <li>Egg White <span>½ oz</span></li>
+                  </ul>
+                  <p class="back-note">Dry shake, then shake with ice. Double strain into chilled coupe. Rim with activated charcoal + sea salt. Garnish with olive spear.</p>
+                </div>
+                <button class="flip-back-btn" onclick="event.stopPropagation();this.closest('.drink-card').classList.remove('flipped')">← Back</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="drink-card" onclick="this.classList.toggle('flipped')">
+          <div class="card-glow"></div>
+          <div class="card-inner">
+            <div class="card-front">
+              <div class="card-img">
+                <svg viewBox="0 0 320 260" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <radialGradient id="g2" cx="50%" cy="40%">
+                      <stop offset="0%" stop-color="#ff2d78" stop-opacity=".5"/>
+                      <stop offset="100%" stop-color="#0a0d1a"/>
+                    </radialGradient>
+                    <filter id="glow2"><feGaussianBlur stdDeviation="5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+                  </defs>
+                  <rect width="320" height="260" fill="#0a0d1a"/>
+                  <rect x="120" y="50" width="80" height="160" rx="6" fill="url(#g2)" stroke="rgba(255,45,120,.4)" stroke-width="1.5"/>
+                  <rect x="130" y="170" width="25" height="25" rx="3" fill="rgba(255,255,255,.12)" stroke="rgba(255,255,255,.2)" stroke-width="1"/>
+                  <rect x="162" y="165" width="28" height="28" rx="3" fill="rgba(255,255,255,.1)" stroke="rgba(255,255,255,.15)" stroke-width="1"/>
+                  <circle cx="140" cy="120" r="3" fill="rgba(255,45,120,.6)" filter="url(#glow2)"/>
+                  <circle cx="170" cy="90" r="2" fill="rgba(255,45,120,.5)" filter="url(#glow2)"/>
+                  <circle cx="155" cy="140" r="2.5" fill="rgba(255,45,120,.4)"/>
+                  <rect x="178" y="30" width="5" height="130" rx="2.5" fill="rgba(201,168,76,.7)"/>
+                  <circle cx="118" cy="52" r="18" fill="rgba(255,157,0,.2)" stroke="rgba(255,157,0,.5)" stroke-width="1.5"/>
+                  <circle cx="118" cy="52" r="10" fill="rgba(255,157,0,.15)"/>
+                  <line x1="118" y1="34" x2="118" y2="70" stroke="rgba(255,157,0,.3)" stroke-width="1"/>
+                  <line x1="100" y1="52" x2="136" y2="52" stroke="rgba(255,157,0,.3)" stroke-width="1"/>
+                  <path d="M120 50 L200 50" stroke="#ff2d78" stroke-width="2.5" filter="url(#glow2)" opacity=".9"/>
+                </svg>
+              </div>
+              <div class="card-body">
+                <div class="drink-name">Neon Sunset</div>
+                <div class="drink-notes">Tequila reposado · hibiscus syrup · grapefruit · mezcal float · Tajín rim</div>
+                <div class="drink-price">$17</div>
+                <div class="drink-tag">Fan Favorite</div>
+                <div class="flip-hint">Tap for recipe →</div>
+              </div>
+            </div>
+            <div class="card-back">
+              <div class="card-back-inner">
+                <div>
+                  <div class="recipe-title">Recipe · Neon Sunset</div>
+                  <ul class="recipe-list">
+                    <li>Tequila Reposado <span>1.5 oz</span></li>
+                    <li>Mezcal (float) <span>½ oz</span></li>
+                    <li>Hibiscus Syrup <span>¾ oz</span></li>
+                    <li>Fresh Grapefruit Juice <span>1.5 oz</span></li>
+                    <li>Lime Juice <span>½ oz</span></li>
+                    <li>Soda Water <span>top</span></li>
+                  </ul>
+                  <p class="back-note">Shake all except mezcal. Strain into Tajín-rimmed highball over fresh ice. Float mezcal over the back of a spoon. Garnish with dehydrated grapefruit wheel.</p>
+                </div>
+                <button class="flip-back-btn" onclick="event.stopPropagation();this.closest('.drink-card').classList.remove('flipped')">← Back</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="drink-card" onclick="this.classList.toggle('flipped')">
+          <div class="card-glow"></div>
+          <div class="card-inner">
+            <div class="card-front">
+              <div class="card-img">
+                <svg viewBox="0 0 320 260" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <radialGradient id="g3" cx="50%" cy="35%">
+                      <stop offset="0%" stop-color="#c9a84c" stop-opacity=".5"/>
+                      <stop offset="100%" stop-color="#0a0d1a"/>
+                    </radialGradient>
+                    <filter id="glow3"><feGaussianBlur stdDeviation="4" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+                  </defs>
+                  <rect width="320" height="260" fill="#0a0d1a"/>
+                  <path d="M110 100 L210 100 L200 220 L120 220 Z" fill="url(#g3)" stroke="rgba(201,168,76,.4)" stroke-width="1.5"/>
+                  <ellipse cx="160" cy="100" rx="50" ry="8" fill="rgba(201,168,76,.3)" stroke="rgba(201,168,76,.6)" stroke-width="1" filter="url(#glow3)"/>
+                  <circle cx="160" cy="165" r="38" fill="rgba(200,230,255,.07)" stroke="rgba(200,230,255,.18)" stroke-width="1.5"/>
+                  <ellipse cx="150" cy="152" rx="12" ry="6" fill="rgba(255,255,255,.06)" transform="rotate(-20,150,152)"/>
+                  <path d="M205 90 Q220 70 215 55 Q205 45 195 55 Q190 70 205 90Z" fill="none" stroke="rgba(255,157,0,.7)" stroke-width="2" filter="url(#glow3)"/>
+                  <circle cx="145" cy="115" r="2" fill="#8b1a1a" opacity=".7"/>
+                  <circle cx="170" cy="108" r="1.5" fill="#8b1a1a" opacity=".6"/>
+                </svg>
+              </div>
+              <div class="card-body">
+                <div class="drink-name">Angelo Old Fashioned</div>
+                <div class="drink-notes">Buffalo Trace · honey syrup · Angostura · mole bitters · smoked orange peel</div>
+                <div class="drink-price">$18</div>
+                <div class="drink-tag">Chef's Choice</div>
+                <div class="flip-hint">Tap for recipe →</div>
+              </div>
+            </div>
+            <div class="card-back">
+              <div class="card-back-inner">
+                <div>
+                  <div class="recipe-title">Recipe · Angelo Old Fashioned</div>
+                  <ul class="recipe-list">
+                    <li>Buffalo Trace Bourbon <span>2 oz</span></li>
+                    <li>Raw Honey Syrup (1:1) <span>¼ oz</span></li>
+                    <li>Angostura Bitters <span>2 dashes</span></li>
+                    <li>Mole Bitters <span>1 dash</span></li>
+                    <li>Orange Peel <span>expressed</span></li>
+                  </ul>
+                  <p class="back-note">Stir over large ice sphere until perfectly diluted (~45 rotations). Strain into rocks glass over hand-carved sphere. Express orange peel over the rim and smoke with cedar wood chip.</p>
+                </div>
+                <button class="flip-back-btn" onclick="event.stopPropagation();this.closest('.drink-card').classList.remove('flipped')">← Back</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 4 -->
+        <div class="drink-card" onclick="this.classList.toggle('flipped')">
+          <div class="card-glow"></div>
+          <div class="card-inner">
+            <div class="card-front">
+              <div class="card-img">
+                <svg viewBox="0 0 320 260" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <radialGradient id="g4" cx="50%" cy="30%">
+                      <stop offset="0%" stop-color="#a855f7" stop-opacity=".5"/>
+                      <stop offset="100%" stop-color="#0a0d1a"/>
+                    </radialGradient>
+                    <filter id="glow4"><feGaussianBlur stdDeviation="5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+                  </defs>
+                  <rect width="320" height="260" fill="#0a0d1a"/>
+                  <line x1="160" y1="175" x2="160" y2="215" stroke="rgba(168,85,247,.3)" stroke-width="2.5"/>
+                  <line x1="135" y1="215" x2="185" y2="215" stroke="rgba(168,85,247,.4)" stroke-width="2.5"/>
+                  <path d="M95 60 Q95 175 160 175 Q225 175 225 60 Z" fill="url(#g4)" stroke="rgba(168,85,247,.35)" stroke-width="1.5"/>
+                  <ellipse cx="160" cy="62" rx="66" ry="12" fill="rgba(168,85,247,.25)" stroke="rgba(168,85,247,.5)" stroke-width="1" filter="url(#glow4)"/>
+                  <circle cx="145" cy="90" r="2" fill="#e879f9" filter="url(#glow4)" opacity=".8"/>
+                  <circle cx="175" cy="110" r="1.5" fill="#c084fc" filter="url(#glow4)" opacity=".9"/>
+                  <circle cx="155" cy="130" r="1" fill="#e879f9" opacity=".6"/>
+                  <circle cx="180" cy="80" r="1.5" fill="#fff" opacity=".4"/>
+                  <circle cx="105" cy="55" r="14" fill="none" stroke="rgba(255,100,150,.5)" stroke-width="1.5"/>
+                  <circle cx="105" cy="55" r="8" fill="none" stroke="rgba(255,100,150,.4)" stroke-width="1"/>
+                  <circle cx="105" cy="55" r="3" fill="rgba(255,100,150,.5)"/>
+                </svg>
+              </div>
+              <div class="card-body">
+                <div class="drink-name">Violet Hour</div>
+                <div class="drink-notes">Empress gin · butterfly pea tea · St-Germain · lemon · lavender foam</div>
+                <div class="drink-price">$19</div>
+                <div class="drink-tag">Color-Changing</div>
+                <div class="flip-hint">Tap for recipe →</div>
+              </div>
+            </div>
+            <div class="card-back">
+              <div class="card-back-inner">
+                <div>
+                  <div class="recipe-title">Recipe · Violet Hour</div>
+                  <ul class="recipe-list">
+                    <li>Empress 1908 Gin <span>1.5 oz</span></li>
+                    <li>Butterfly Pea Tea <span>½ oz</span></li>
+                    <li>St-Germain <span>½ oz</span></li>
+                    <li>Fresh Lemon Juice <span>¾ oz</span></li>
+                    <li>Simple Syrup <span>¼ oz</span></li>
+                    <li>Lavender Foam <span>top</span></li>
+                  </ul>
+                  <p class="back-note">Shake and strain into chilled coupe. The lemon causes a stunning color shift from indigo to violet-pink. Finish with lavender foam and edible gold dust.</p>
+                </div>
+                <button class="flip-back-btn" onclick="event.stopPropagation();this.closest('.drink-card').classList.remove('flipped')">← Back</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 5 -->
+        <div class="drink-card" onclick="this.classList.toggle('flipped')">
+          <div class="card-glow"></div>
+          <div class="card-inner">
+            <div class="card-front">
+              <div class="card-img">
+                <svg viewBox="0 0 320 260" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <radialGradient id="g5" cx="50%" cy="40%">
+                      <stop offset="0%" stop-color="#ff9d00" stop-opacity=".5"/>
+                      <stop offset="100%" stop-color="#0a0d1a"/>
+                    </radialGradient>
+                    <filter id="glow5"><feGaussianBlur stdDeviation="4" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+                  </defs>
+                  <rect width="320" height="260" fill="#0a0d1a"/>
+                  <rect x="115" y="70" width="90" height="150" rx="15" fill="url(#g5)" stroke="rgba(255,157,0,.3)" stroke-width="1.5"/>
+                  <rect x="130" y="95" width="12" height="8" rx="2" fill="rgba(0,0,0,.5)"/>
+                  <rect x="178" y="95" width="12" height="8" rx="2" fill="rgba(0,0,0,.5)"/>
+                  <path d="M140 120 Q160 135 180 120" stroke="rgba(0,0,0,.5)" stroke-width="2" fill="none"/>
+                  <path d="M145 65 Q148 50 145 35" stroke="rgba(255,157,0,.4)" stroke-width="2" fill="none" filter="url(#glow5)"/>
+                  <path d="M160 60 Q165 42 160 25" stroke="rgba(255,157,0,.3)" stroke-width="2" fill="none" filter="url(#glow5)"/>
+                  <path d="M175 65 Q172 50 175 35" stroke="rgba(255,157,0,.35)" stroke-width="2" fill="none" filter="url(#glow5)"/>
+                  <line x1="197" y1="75" x2="215" y2="40" stroke="rgba(255,100,150,.7)" stroke-width="2"/>
+                  <path d="M198 47 Q215 35 232 47" stroke="rgba(255,100,150,.7)" stroke-width="1.5" fill="rgba(255,100,150,.2)"/>
+                  <line x1="195" y1="75" x2="205" y2="210" stroke="rgba(168,255,120,.5)" stroke-width="2"/>
+                </svg>
+              </div>
+              <div class="card-body">
+                <div class="drink-name">West Texas Scorpion</div>
+                <div class="drink-notes">Three rums · passion fruit · orgeat · fire-roasted pineapple · jalapeño smoke</div>
+                <div class="drink-price">$21</div>
+                <div class="drink-tag">Limited Nightly</div>
+                <div class="flip-hint">Tap for recipe →</div>
+              </div>
+            </div>
+            <div class="card-back">
+              <div class="card-back-inner">
+                <div>
+                  <div class="recipe-title">Recipe · West Texas Scorpion</div>
+                  <ul class="recipe-list">
+                    <li>Plantation 3 Stars Rum <span>1 oz</span></li>
+                    <li>Appleton Estate 12yr <span>1 oz</span></li>
+                    <li>Smith & Cross Rum <span>½ oz</span></li>
+                    <li>Passion Fruit Purée <span>1 oz</span></li>
+                    <li>Orgeat <span>½ oz</span></li>
+                    <li>Fire-roasted Pineapple <span>1 oz</span></li>
+                  </ul>
+                  <p class="back-note">Blend with crushed ice. Pour into tiki mug and garnish with spent lime shells, fire-scorched pineapple wedge, edible orchid, and jalapeño smoked paper fan. Serves 1–2.</p>
+                </div>
+                <button class="flip-back-btn" onclick="event.stopPropagation();this.closest('.drink-card').classList.remove('flipped')">← Back</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /#drinks-track -->
+    </div><!-- /.drinks-track-outer -->
+  </section>
+
+  <!-- ============================================================
+       MENU SECTION
+  ============================================================ -->
+  <section id="menu">
+    <p class="section-label will-animate">Full Menu</p>
+    <h2 class="section-title will-animate">Everything<br/><em style="color:var(--gold);">We Serve</em></h2>
+    <div class="gold-line"></div>
+
+    <div class="menu-grid">
+      <div class="menu-item will-animate" onmousemove="trackMouse(event,this)">
+        <div class="menu-item-top">
+          <div class="menu-item-name">French 75 Noir</div>
+          <div class="menu-item-price">$15</div>
+        </div>
+        <div class="menu-item-desc">Cognac, fresh lemon, black sugar, Champagne — served in a charcoal-rimmed flute.</div>
+        <span class="menu-item-tag tag-cocktail">Cocktail</span>
+      </div>
+      <div class="menu-item will-animate" onmousemove="trackMouse(event,this)">
+        <div class="menu-item-top">
+          <div class="menu-item-name">Espresso Haunt</div>
+          <div class="menu-item-price">$15</div>
+        </div>
+        <div class="menu-item-desc">Cold-brew espresso, Tia Maria, Brugal 1888, vanilla bean, velvet foam crown.</div>
+        <span class="menu-item-tag tag-cocktail">Cocktail</span>
+      </div>
+      <div class="menu-item will-animate" onmousemove="trackMouse(event,this)">
+        <div class="menu-item-top">
+          <div class="menu-item-name">Last Call Sour</div>
+          <div class="menu-item-price">$14</div>
+        </div>
+        <div class="menu-item-desc">Pisco, Aperol, blood orange, aquafaba, Peychaud's. Sunset in a glass.</div>
+        <span class="menu-item-tag tag-cocktail">Cocktail</span>
+      </div>
+      <div class="menu-item will-animate" onmousemove="trackMouse(event,this)">
+        <div class="menu-item-top">
+          <div class="menu-item-name">Malbec, Achaval Ferrer</div>
+          <div class="menu-item-price">$18</div>
+        </div>
+        <div class="menu-item-desc">Mendoza, Argentina. Dark fruit, black pepper, leather, long finish. Full-bodied.</div>
+        <span class="menu-item-tag tag-wine">Wine</span>
+      </div>
+      <div class="menu-item will-animate" onmousemove="trackMouse(event,this)">
+        <div class="menu-item-top">
+          <div class="menu-item-name">Chablis Premier Cru</div>
+          <div class="menu-item-price">$16</div>
+        </div>
+        <div class="menu-item-desc">Burgundy, France. Flinty minerality, oyster shell, crisp lemon. Exceptional with bites.</div>
+        <span class="menu-item-tag tag-wine">Wine</span>
+      </div>
+      <div class="menu-item will-animate" onmousemove="trackMouse(event,this)">
+        <div class="menu-item-top">
+          <div class="menu-item-name">Barolo DOCG</div>
+          <div class="menu-item-price">$22</div>
+        </div>
+        <div class="menu-item-desc">Piedmont, Italy. The king of Italian reds. Rose, tar, and dried cherry. Extraordinary.</div>
+        <span class="menu-item-tag tag-wine">Wine</span>
+      </div>
+      <div class="menu-item will-animate" onmousemove="trackMouse(event,this)">
+        <div class="menu-item-top">
+          <div class="menu-item-name">Pappy Van Winkle 15yr</div>
+          <div class="menu-item-price">$55</div>
+        </div>
+        <div class="menu-item-desc">Served neat, with a Himalayan salt crystal and a hand-cut ice sphere on request.</div>
+        <span class="menu-item-tag tag-spirits">Premium Spirit</span>
+      </div>
+      <div class="menu-item will-animate" onmousemove="trackMouse(event,this)">
+        <div class="menu-item-top">
+          <div class="menu-item-name">Del Maguey Vida</div>
+          <div class="menu-item-price">$16</div>
+        </div>
+        <div class="menu-item-desc">San Luis del Rio single village mezcal. Smoky, complex, with wild herbaceous notes.</div>
+        <span class="menu-item-tag tag-spirits">Spirit</span>
+      </div>
+      <div class="menu-item will-animate" onmousemove="trackMouse(event,this)">
+        <div class="menu-item-top">
+          <div class="menu-item-name">Truffle Charcuterie</div>
+          <div class="menu-item-price">$28</div>
+        </div>
+        <div class="menu-item-desc">Black truffle salami, aged manchego, cornichons, Marcona almonds, honeycomb, house crackers.</div>
+        <span class="menu-item-tag tag-bites">Bar Bites</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       LIVE MUSIC EVENTS
+  ============================================================ -->
+  <section id="events">
+    <div class="events-inner">
+      <div class="events-header">
+        <p class="section-label will-animate">Live Music</p>
+        <h2 class="section-title will-animate">Upcoming<br/><em style="color:var(--gold);">Performances</em></h2>
+        <div class="gold-line"></div>
+        <p class="will-animate" style="color:var(--muted);font-size:.85rem;max-width:500px;line-height:1.8;">
+          Every weekend we bring the finest jazz, blues, and indie artists to our intimate stage. No cover — just buy a drink and let the music move you.
+        </p>
+      </div>
+
+      <div class="timeline">
+
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="timeline-date">Friday, May 23 · 9:00 PM</div>
+          <div class="timeline-title">Marcus Bell Quartet</div>
+          <div class="timeline-artist">Contemporary Jazz · Houston, TX</div>
+          <div class="timeline-desc">Marcus Bell brings his celebrated quartet back to Midnight Pour for a special two-set evening. Known for blending classic bebop with West Texas storytelling — a night you won't forget.</div>
+          <div class="timeline-meta">
+            <span class="meta-chip limited">Limited Seats</span>
+            <span class="meta-chip">No Cover</span>
+            <span class="meta-chip">9PM – 1AM</span>
+          </div>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="timeline-date">Saturday, May 24 · 8:30 PM</div>
+          <div class="timeline-title">Vera Lune</div>
+          <div class="timeline-artist">Indie Soul / Electronic · Austin, TX</div>
+          <div class="timeline-desc">Vera Lune's hauntingly beautiful voice paired with looping synths creates something truly otherworldly. Her debut album "Séances" just dropped to critical acclaim — catch her before the venues get too big.</div>
+          <div class="timeline-meta">
+            <span class="meta-chip sold-out">Sold Out</span>
+            <span class="meta-chip">No Cover</span>
+            <span class="meta-chip">8:30PM – 12:30AM</span>
+          </div>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="timeline-date">Friday, May 30 · 9:00 PM</div>
+          <div class="timeline-title">The Slow Burn</div>
+          <div class="timeline-artist">Blues / Americana · San Angelo, TX</div>
+          <div class="timeline-desc">Our hometown heroes return. Five-piece blues band with three decades of playing together — their chemistry is undeniable and their set is always spontaneous. They've never played the same show twice.</div>
+          <div class="timeline-meta">
+            <span class="meta-chip">Available</span>
+            <span class="meta-chip">No Cover</span>
+            <span class="meta-chip">9PM – 1:30AM</span>
+          </div>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="timeline-date">Saturday, May 31 · 8:00 PM</div>
+          <div class="timeline-title">Bourbon & Strings</div>
+          <div class="timeline-artist">Acoustic Duo · Nashville, TN</div>
+          <div class="timeline-desc">An intimate evening with Nashville's most celebrated acoustic duo. Two guitars, two voices, and an entire room holding their breath. Perfect pairing with our barrel-aged cocktail flight.</div>
+          <div class="timeline-meta">
+            <span class="meta-chip limited">Limited Seats</span>
+            <span class="meta-chip">No Cover</span>
+            <span class="meta-chip">8PM – Midnight</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       FOOTER
+  ============================================================ -->
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="#" class="nav-logo">Midnight Pour</a>
+        <p>A craft cocktail bar with a soul. 112 Chadbourne St, San Angelo, Texas 76903. Tuesday–Sunday, 6PM–2AM.</p>
+      </div>
+      <div class="footer-col">
+        <div class="footer-col-title">Explore</div>
+        <ul>
+          <li>Cocktail Menu</li>
+          <li>Wine & Spirits</li>
+          <li>Bar Bites</li>
+          <li>Private Events</li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <div class="footer-col-title">Visit</div>
+        <ul>
+          <li>112 Chadbourne St</li>
+          <li>San Angelo, TX 76903</li>
+          <li>(325) 555-0182</li>
+          <li>hello@midnightpour.com</li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <div class="footer-col-title">Hours</div>
+        <ul>
+          <li>Monday — Closed</li>
+          <li>Tue–Thu — 6PM to 1AM</li>
+          <li>Fri–Sat — 6PM to 2AM</li>
+          <li>Sunday — 7PM to 12AM</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p class="footer-copy">© 2024 Midnight Pour LLC · San Angelo, Texas · All rights reserved.</p>
+      <div class="footer-socials">
+        <a href="#">Instagram</a>
+        <a href="#">Facebook</a>
+        <a href="#">Spotify</a>
+        <a href="#">OpenTable</a>
+      </div>
+    </div>
+  </footer>
+
+
+  <!-- ============================================================
+       JAVASCRIPT — Custom cursor + GSAP Animations
+  ============================================================ -->
+  <script>
+  if ('scrollRestoration' in history) {
+    history.scrollRestoration = 'manual';
+  }
+  window.scrollTo(0, 0);
+
+  gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
+
+  ScrollTrigger.defaults({
+    toggleActions: 'play none none reverse',
+    markers: false
+  });
+
+  window.addEventListener('pageshow', () => {
+    requestAnimationFrame(() => {
+      window.scrollTo(0, 0);
+      ScrollTrigger.refresh();
+    });
+  });
+
+  // ============================================================
+  // 1. NATIVE CURSOR RESTORE
+  // ============================================================
+  document.querySelectorAll('#cursor, #cursor-ring').forEach(el => el.remove());
+
+  const nativeCursorStyle = document.createElement('style');
+  nativeCursorStyle.textContent = `
+    *, *::before, *::after { cursor: auto !important; }
+    a, button, [role="button"], .drink-card, .menu-item, .flip-back-btn,
+    .nav-reserve, .btn-primary, .btn-ghost { cursor: pointer !important; }
+  `;
+  document.head.appendChild(nativeCursorStyle);
+
+  // ============================================================
+  // 2. NAVBAR
+  // ============================================================
+  const navbar = document.getElementById('navbar');
+
+  ScrollTrigger.create({
+    start: 60,
+    end: 'max',
+    onUpdate: self => navbar.classList.toggle('scrolled', self.scroll() > 60)
+  });
+
+  // ============================================================
+  // 3. SHARED REVERSIBLE SCROLL REVEALS
+  // ============================================================
+  function reversibleReveal(targets, options = {}) {
+    gsap.utils.toArray(targets).forEach((el, i) => {
+      const y = options.y ?? 34;
+      const x = options.x ?? 0;
+      const delay = options.stagger ? i * options.stagger : 0;
+      const fromVars = options.noTransform
+        ? { autoAlpha: 0 }
+        : { autoAlpha: 0, x, y, scale: options.scale ?? 1 };
+      const toVars = options.noTransform
+        ? { autoAlpha: 1 }
+        : { autoAlpha: 1, x: 0, y: 0, scale: 1 };
+
+      gsap.fromTo(el, fromVars, {
+        ...toVars,
+        duration: options.duration ?? .85,
+        delay,
+        ease: options.ease ?? 'power3.out',
+        overwrite: 'auto',
+        scrollTrigger: {
+          trigger: options.trigger || el,
+          start: options.start || 'top 92%',
+          end: options.end || 'bottom 8%',
+          invalidateOnRefresh: true,
+          toggleActions: options.toggleActions || 'play none none reverse'
+        }
+      });
+    });
+  }
+
+  reversibleReveal([
+    '#hero-eyebrow',
+    '#neon-sign',
+    '#hero-tagline',
+    '#hero-ctas'
+  ], {
+    trigger: '#hero',
+    start: 'top 85%',
+    end: 'bottom 12%',
+    stagger: .08,
+    y: 28,
+    clearProps: 'opacity,visibility'
+  });
+
+  reversibleReveal(['#pour-svg', '.scroll-hint'], {
+    trigger: '#hero',
+    start: 'top 85%',
+    end: 'bottom 12%',
+    noTransform: true,
+    clearProps: 'opacity,visibility'
+  });
+
+  reversibleReveal('.will-animate', {
+    start: 'top 75%',
+    end: 'bottom 15%',
+    stagger: .02,
+    duration: .5
+  });
+
+  gsap.utils.toArray('.drink-card').forEach((card, i) => {
+    gsap.fromTo(card, {
+      autoAlpha: 0,
+      y: 0
+    }, {
+      autoAlpha: 1,
+      y: 0,
+      duration: 0.6,
+      ease: 'power2.out',
+      scrollTrigger: {
+        trigger: card,
+        start: 'top 85%',
+        toggleActions: 'play none none reverse',
+        invalidateOnRefresh: true
+      }
+    });
+  });
+
+  reversibleReveal('.footer-grid > *, .footer-bottom', {
+    trigger: 'footer',
+    start: 'top 86%',
+    end: 'bottom 8%',
+    stagger: .08,
+    y: 26
+  });
+
+  // ============================================================
+  // 4. LIQUID POUR
+  // ============================================================
+  function animatePour() {
+    return gsap.timeline({ repeat: -1, repeatDelay: 3 })
+      .to('#pour-path', {
+        strokeDashoffset: 0,
+        duration: 1.8,
+        ease: 'power2.in',
+        delay: 1
+      })
+      .to('#drop1', { opacity: .8, y: 10, duration: .3 }, '-=.2')
+      .to('#drop2', { opacity: .6, y: 15, duration: .3 }, '-=.1')
+      .to('#drop3', { opacity: .5, y: 20, duration: .3 }, '-=.1')
+      .to('#splash', { rx: 30, ry: 10, opacity: .6, duration: .4 }, '-=.1')
+      .to('#splash', { rx: 55, ry: 18, opacity: 0, duration: .6 })
+      .set('#pour-path',  { strokeDashoffset: 200 })
+      .set(['#drop1','#drop2','#drop3'], { opacity: 0, y: 0 })
+      .set('#splash', { rx: 0, ry: 0, opacity: 0 });
+  }
+
+  gsap.delayedCall(1.5, animatePour);
+
+  // ============================================================
+  // 5. STAT COUNTERS
+  // ============================================================
+  document.querySelectorAll('.stat-num[data-target]').forEach(el => {
+    const target = parseInt(el.dataset.target, 10);
+    const suffix = target >= 200 ? '+' : '';
+    let tween;
+
+    function runCounter() {
+      tween?.kill();
+      const state = { val: 0 };
+      el.textContent = '0';
+      tween = gsap.to(state, {
+        val: target,
+        duration: 1.6,
+        ease: 'power2.out',
+        onUpdate: () => {
+          el.textContent = Math.round(state.val) + suffix;
+        }
+      });
+    }
+
+    ScrollTrigger.create({
+      trigger: el,
+      start: 'top 90%',
+      onEnter: runCounter,
+      onEnterBack: runCounter,
+      once: false
+    });
+  });
+
+  // ============================================================
+  // 6. HORIZONTAL SCROLL — Signature Drinks
+  // ============================================================
+  (function setupHorizontalScroll() {
+    const track = document.getElementById('drinks-track');
+    const trackOuter = document.getElementById('drinks-track-outer');
+
+    const getScrollAmount = () => {
+      const distance = track.scrollWidth - window.innerWidth;
+      return distance > 0 ? -distance : 0;
+    };
+
+    gsap.to(track, {
+      x: getScrollAmount,
+      ease: 'none',
+      scrollTrigger: {
+        trigger: trackOuter,
+        start: 'bottom bottom',
+        end: () => `+=${Math.max(track.scrollWidth - window.innerWidth, window.innerHeight * 0.8)}`,
+        scrub: 0.8,
+        pin: true,
+        anticipatePin: 1,
+        invalidateOnRefresh: true
+      }
+    });
+
+    window.addEventListener('resize', () => ScrollTrigger.refresh());
+  })();
+
+  // ============================================================
+  // 7. MENU CARDS — mouse-tracking glow
+  // ============================================================
+  function trackMouse(e, el) {
+    const rect = el.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width * 100).toFixed(1);
+    const y = ((e.clientY - rect.top)  / rect.height * 100).toFixed(1);
+    el.style.setProperty('--mx', x + '%');
+    el.style.setProperty('--my', y + '%');
+  }
+
+  // ============================================================
+  // 8. TIMELINE EVENTS
+  // ============================================================
+  gsap.utils.toArray('.timeline-item').forEach(item => {
+    const dot = item.querySelector('.timeline-dot');
+
+    gsap.fromTo(item, {
+      autoAlpha: 0,
+      x: -34
+    }, {
+      autoAlpha: 1,
+      x: 0,
+      duration: .85,
+      ease: 'power3.out',
+      overwrite: 'auto',
+      scrollTrigger: {
+        trigger: item,
+        start: 'top 88%',
+        end: 'bottom 12%',
+        toggleActions: 'play none none reverse'
+      },
+      onStart: () => {
+        gsap.fromTo(dot, {
+          scale: 0,
+          boxShadow: '0 0 0px transparent'
+        }, {
+          scale: 1,
+          boxShadow: '0 0 20px var(--gold), 0 0 50px var(--gold-dim)',
+          duration: .55,
+          ease: 'back.out(2)',
+          overwrite: 'auto'
+        });
+      }
+    });
+  });
+
+  // ============================================================
+  // 9. AMBIENT ANIMATIONS
+  // ============================================================
+  gsap.to('#neon-main', {
+    filter: 'brightness(1.15)',
+    duration: 2.5,
+    ease: 'sine.inOut',
+    yoyo: true,
+    repeat: -1
+  });
+
+  gsap.to('.hero-grid', {
+    scrollTrigger: {
+      trigger: '#hero',
+      start: 'top top',
+      end: 'bottom top',
+      scrub: true
+    },
+    y: 120,
+    ease: 'none'
+  });
+
+  gsap.to('.orb-1', { x: 30, y: 20, duration: 8, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+  gsap.to('.orb-2', { x: -25, y: 30, duration: 10, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: 2 });
+  gsap.to('.orb-3', { x: 20, y: -15, duration: 7, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: 4 });
+
+  // ============================================================
+  // 10. DRINK CARD HOVERS
+  // ============================================================
+  document.querySelectorAll('.drink-card').forEach(card => {
+    card.addEventListener('mouseenter', () => {
+      gsap.to(card, { y: -8, duration: .35, ease: 'power3.out' });
+    });
+    card.addEventListener('mouseleave', () => {
+      if (!card.classList.contains('flipped')) {
+        gsap.to(card, { y: 0, duration: .45, ease: 'power3.out' });
+      }
+    });
+  });
+
+  window.addEventListener('load', () => {
+    requestAnimationFrame(() => {
+      window.scrollTo(0, 0);
+      ScrollTrigger.refresh();
+    });
+  });
+
+  </script>
+</body>
+</html>
